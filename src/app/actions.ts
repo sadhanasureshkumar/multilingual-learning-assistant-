@@ -4,6 +4,7 @@ import { maintainContextThroughoutSession } from '@/ai/flows/maintain-context-th
 import { transcribeVoiceInput } from '@/ai/flows/transcribe-voice-input';
 import { answerQuestionsFromDocuments } from '@/ai/flows/answer-questions-from-documents';
 import { translateText } from '@/ai/flows/translate-transcribed-text';
+import { generateEducationalContent } from '@/ai/flows/generate-educational-content';
 
 export async function getResponse(userInput: string, documentDataUris: string[]) {
   try {
@@ -14,8 +15,8 @@ export async function getResponse(userInput: string, documentDataUris: string[])
       });
       return result.answer;
     } else {
-      const result = await maintainContextThroughoutSession({ userInput });
-      return result.llmResponse;
+      const result = await generateEducationalContent({ query: userInput });
+      return result.content;
     }
   } catch (error) {
     console.error("Error getting AI response:", error);
