@@ -8,6 +8,8 @@ import type { Message } from '@/lib/types';
 import { getResponse, getTranscription, getTranslation } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { LoadingMessage } from './loading-message';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { MessageSquare } from 'lucide-react';
 
 interface ChatInterfaceProps {
   targetLanguage: 'en' | 'ta';
@@ -18,7 +20,7 @@ export function ChatInterface({ targetLanguage }: ChatInterfaceProps) {
     {
       id: 'initial',
       role: 'assistant',
-      content: "Hello! I'm your multilingual learning assistant. How can I help you today?",
+      content: "Hello! I'm your offline study buddy. Ask me anything.",
     }
   ]);
   const [isLoading, setIsLoading] = useState(false);
@@ -92,31 +94,37 @@ export function ChatInterface({ targetLanguage }: ChatInterfaceProps) {
 
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)]">
-      <ScrollArea className="flex-1" ref={scrollAreaRef}>
-        <div className="max-w-3xl mx-auto py-8 px-4">
-            {messages.map(m => (
-                 m.role === 'system' ? (
-                    <div key={m.id} className="text-center text-xs text-muted-foreground p-4">
-                        {m.content}
-                    </div>
-                 ) : (
-                    <ChatMessage key={m.id} message={m} onTranslate={handleTranslate} />
-                 )
-            ))}
-            {isLoading && <LoadingMessage />}
-        </div>
-      </ScrollArea>
-      <div className="p-4 border-t bg-background">
-        <div className="max-w-3xl mx-auto">
-            <ChatInput 
-                onSendMessage={handleSendMessage} 
-                onSendAudio={handleSendAudio}
-                onFileUpload={handleFileUpload}
-                isLoading={isLoading} 
-            />
-        </div>
-      </div>
-    </div>
+    <Card className="bg-black/20 border-white/10">
+        <CardHeader className="flex flex-row items-center gap-2">
+            <MessageSquare className="w-6 h-6" />
+            <CardTitle className="text-xl">Chat</CardTitle>
+        </CardHeader>
+        <CardContent>
+            <div className="flex flex-col h-[50vh]">
+            <ScrollArea className="flex-1" ref={scrollAreaRef}>
+                <div className="pr-4">
+                    {messages.map(m => (
+                        m.role === 'system' ? (
+                            <div key={m.id} className="text-center text-xs text-muted-foreground p-4">
+                                {m.content}
+                            </div>
+                        ) : (
+                            <ChatMessage key={m.id} message={m} onTranslate={handleTranslate} />
+                        )
+                    ))}
+                    {isLoading && <LoadingMessage />}
+                </div>
+            </ScrollArea>
+            <div className="pt-4">
+                <ChatInput 
+                    onSendMessage={handleSendMessage} 
+                    onSendAudio={handleSendAudio}
+                    onFileUpload={handleFileUpload}
+                    isLoading={isLoading} 
+                />
+            </div>
+            </div>
+      </CardContent>
+    </Card>
   );
 }
