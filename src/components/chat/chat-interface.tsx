@@ -10,9 +10,10 @@ import { useToast } from '@/hooks/use-toast';
 import { LoadingMessage } from './loading-message';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { MessageSquare } from 'lucide-react';
+import { languageCodes } from '@/lib/languages';
 
 interface ChatInterfaceProps {
-  targetLanguage: 'en' | 'ta';
+  targetLanguage: string;
 }
 
 export function ChatInterface({ targetLanguage }: ChatInterfaceProps) {
@@ -20,7 +21,7 @@ export function ChatInterface({ targetLanguage }: ChatInterfaceProps) {
     {
       id: 'initial',
       role: 'assistant',
-      content: "Hello! I'm your offline study buddy. Ask me anything.",
+      content: "Hello! I am a multilingual chatbot. How can I help you today?",
     }
   ]);
   const [isLoading, setIsLoading] = useState(false);
@@ -82,11 +83,14 @@ export function ChatInterface({ targetLanguage }: ChatInterfaceProps) {
   }
 
   const handleTranslate = async (id: string, text: string) => {
+    const targetLanguageName = languageCodes.find(l => l.code === targetLanguage)?.name || 'the selected language';
     toast({
         title: "Translating...",
-        description: `Translating message to ${targetLanguage === 'en' ? 'English' : 'Tamil'}.`,
+        description: `Translating message to ${targetLanguageName}.`,
     });
-    const translatedText = await getTranslation(text, targetLanguage);
+    // For simplicity, we'll assume the source is English if we can't detect it.
+    // A more robust solution would involve a language detection step.
+    const translatedText = await getTranslation(text, 'en', targetLanguage);
     setMessages(prev => 
         prev.map(msg => msg.id === id ? { ...msg, content: translatedText } : msg)
     );

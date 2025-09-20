@@ -2,7 +2,7 @@
 'use server';
 
 /**
- * @fileOverview Translates transcribed text between Tamil and English.
+ * @fileOverview Translates transcribed text between supported languages.
  *
  * - translateText - A function that translates the input text.
  * - TranslateTextOutput - The output type for the translateText function.
@@ -14,8 +14,8 @@ import { z } from 'genkit';
 
 const TranslateTextInputSchema = z.object({
   text: z.string().describe('The text to translate.'),
-  sourceLanguage: z.enum(['en', 'ta']).describe('The source language of the text.'),
-  targetLanguage: z.enum(['en', 'ta']).describe('The target language for the translation.'),
+  sourceLanguage: z.string().describe('The source language of the text (e.g., "en", "hi").'),
+  targetLanguage: z.string().describe('The target language for the translation (e.g., "ta", "bn").'),
 });
 export type TranslateTextInput = z.infer<typeof TranslateTextInputSchema>;
 
@@ -32,7 +32,7 @@ const translateTextPrompt = ai.definePrompt({
   name: 'translateTextPrompt',
   input: { schema: TranslateTextInputSchema },
   output: { schema: TranslateTextOutputSchema },
-  prompt: `Translate the following text from {{sourceLanguage}} to {{targetLanguage}}:\n\n{{text}}`,
+  prompt: `Translate the following text from source language '{{sourceLanguage}}' to target language '{{targetLanguage}}'. Only provide the translated text as the output.\n\nText: {{text}}`,
 });
 
 const translateTextFlow = ai.defineFlow(

@@ -1,0 +1,15 @@
+export const languageCodes = [
+  { name: 'English', code: 'en' },
+  { name: 'Hindi', code: 'hi' },
+  { name: 'Tamil', code: 'ta' },
+  { name: 'Bengali', code: 'bn' },
+  { name: 'Telugu', code: 'te' },
+  { name: 'Marathi', code: 'mr' },
+  { name: 'Urdu', code: 'ur' },
+  { name: 'Gujarati', code: 'gu' },
+  { name: 'Kannada', code: 'kn' },
+  { name: 'Malayalam', code: 'ml' },
+  { name: 'Punjabi', code: 'pa' },
+  { name: 'Odia', code: 'or' },
+  { name: 'Assamese', code: 'as' },
+];
