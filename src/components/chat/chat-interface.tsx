@@ -29,10 +29,10 @@ export function ChatInterface({ targetLanguage }: ChatInterfaceProps) {
 
   useEffect(() => {
     if (scrollAreaRef.current) {
-      scrollAreaRef.current.scrollTo({
-        top: scrollAreaRef.current.scrollHeight,
-        behavior: 'smooth',
-      });
+      const viewport = scrollAreaRef.current.querySelector('div');
+      if (viewport) {
+        viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'smooth' });
+      }
     }
   }, [messages, isLoading]);
 
@@ -94,37 +94,35 @@ export function ChatInterface({ targetLanguage }: ChatInterfaceProps) {
 
 
   return (
-    <Card className="bg-black/20 border-white/10">
+    <Card className="bg-card border-border h-full flex flex-col">
         <CardHeader className="flex flex-row items-center gap-2">
             <MessageSquare className="w-6 h-6" />
             <CardTitle className="text-xl">Chat</CardTitle>
         </CardHeader>
-        <CardContent>
-            <div className="flex flex-col h-[50vh]">
-            <ScrollArea className="flex-1" ref={scrollAreaRef}>
-                <div className="pr-4">
-                    {messages.map(m => (
-                        m.role === 'system' ? (
-                            <div key={m.id} className="text-center text-xs text-muted-foreground p-4">
-                                {m.content}
-                            </div>
-                        ) : (
-                            <ChatMessage key={m.id} message={m} onTranslate={handleTranslate} />
-                        )
-                    ))}
-                    {isLoading && <LoadingMessage />}
-                </div>
-            </ScrollArea>
-            <div className="pt-4">
-                <ChatInput 
-                    onSendMessage={handleSendMessage} 
-                    onSendAudio={handleSendAudio}
-                    onFileUpload={handleFileUpload}
-                    isLoading={isLoading} 
-                />
-            </div>
-            </div>
-      </CardContent>
+        <CardContent className="flex-1 flex flex-col gap-4 overflow-hidden p-0">
+          <ScrollArea className="flex-1" ref={scrollAreaRef}>
+              <div className="pr-4 pl-6">
+                  {messages.map(m => (
+                      m.role === 'system' ? (
+                          <div key={m.id} className="text-center text-xs text-muted-foreground p-4">
+                              {m.content}
+                          </div>
+                      ) : (
+                          <ChatMessage key={m.id} message={m} onTranslate={handleTranslate} />
+                      )
+                  ))}
+                  {isLoading && <LoadingMessage />}
+              </div>
+          </ScrollArea>
+          <div className="p-6 pt-0">
+              <ChatInput 
+                  onSendMessage={handleSendMessage} 
+                  onSendAudio={handleSendAudio}
+                  onFileUpload={handleFileUpload}
+                  isLoading={isLoading} 
+              />
+          </div>
+        </CardContent>
     </Card>
   );
 }
