@@ -17,17 +17,43 @@ interface ChatInterfaceProps {
   targetLanguage: string;
 }
 
+const initialMessage: Message = {
+  id: 'initial',
+  role: 'assistant',
+  content: "Hello! I am a multilingual chatbot. How can I help you today?",
+};
+
 export function ChatInterface({ targetLanguage }: ChatInterfaceProps) {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 'initial',
-      role: 'assistant',
-      content: "Hello! I am a multilingual chatbot. How can I help you today?",
-    }
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const isInitialized = useRef(false);
+
+  useEffect(() => {
+    try {
+      const savedMessages = localStorage.getItem('chatHistory');
+      if (savedMessages) {
+        setMessages(JSON.parse(savedMessages));
+      } else {
+        setMessages([initialMessage]);
+      }
+    } catch (error) {
+      console.error("Failed to parse messages from localStorage", error);
+      setMessages([initialMessage]);
+    }
+    isInitialized.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (isInitialized.current) {
+        try {
+            localStorage.setItem('chatHistory', JSON.stringify(messages));
+        } catch (error) {
+            console.error("Failed to save messages to localStorage", error);
+        }
+    }
+  }, [messages]);
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -82,8 +108,8 @@ export function ChatInterface({ targetLanguage }: ChatInterfaceProps) {
         title: "Transcription failed",
         description: "Could not transcribe the audio. Please try again.",
       });
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
   
   const handleFileUpload = (fileName: string) => {
