@@ -1,13 +1,12 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { CornerDownLeft, FileUp, Mic, Square, X, Paperclip } from 'lucide-react';
+import { CornerDownLeft, Mic, Square, X, Paperclip } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { Badge } from '../ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent } from '../ui/card';
 
 interface ChatInputProps {
   onSendMessage: (message: string, documents: string[]) => void;
@@ -62,27 +61,30 @@ export function ChatInput({ onSendMessage, onSendAudio, onFileUpload, isLoading 
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file && file.type === 'application/pdf') {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onloadend = () => {
-        setUploadedFiles([{ name: file.name, dataUri: reader.result as string }]);
-        onFileUpload(file.name);
-      };
-    } else {
-       toast({
-        variant: "destructive",
-        title: "Invalid File",
-        description: "Please upload a PDF document.",
-      })
+    if (file) {
+      if (file.type.startsWith('image/') || file.type === 'application/pdf') {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onloadend = () => {
+          setUploadedFiles([{ name: file.name, dataUri: reader.result as string }]);
+          onFileUpload(file.name);
+        };
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Invalid File Type",
+          description: "Please upload an image or a PDF document.",
+        });
+      }
     }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (input.trim() && !isLoading) {
+    if ((input.trim() || uploadedFiles.length > 0) && !isLoading) {
       const docUris = uploadedFiles.map(f => f.dataUri);
-      onSendMessage(input, docUris);
+      const messageToSend = input.trim() || `What is in this ${uploadedFiles[0].name.endsWith('.pdf') ? 'document' : 'image'}?`;
+      onSendMessage(messageToSend, docUris);
       setInput('');
       setUploadedFiles([]);
     }
@@ -119,7 +121,7 @@ export function ChatInput({ onSendMessage, onSendAudio, onFileUpload, isLoading 
                     handleSubmit(e);
                 }
                 }}
-                placeholder="Type your question..."
+                placeholder="Type your question or upload a file..."
                 className="h-12 pr-24 text-base bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
                 disabled={isLoading}
             />
@@ -131,7 +133,7 @@ export function ChatInput({ onSendMessage, onSendAudio, onFileUpload, isLoading 
                             <Paperclip className="h-5 w-5" />
                         </Button>
                     </TooltipTrigger>
-                    <TooltipContent><p>Upload PDF</p></TooltipContent>
+                    <TooltipContent><p>Upload PDF or Image</p></TooltipContent>
                 </Tooltip>
                  <Tooltip>
                     <TooltipTrigger asChild>
@@ -143,7 +145,7 @@ export function ChatInput({ onSendMessage, onSendAudio, onFileUpload, isLoading 
                 </Tooltip>
                 <Tooltip>
                     <TooltipTrigger asChild>
-                        <Button type="submit" size="icon" variant="ghost" disabled={isLoading || !input.trim()}>
+                        <Button type="submit" size="icon" variant="ghost" disabled={isLoading || (!input.trim() && uploadedFiles.length === 0)}>
                             <CornerDownLeft className="h-5 w-5" />
                         </Button>
                     </TooltipTrigger>
@@ -151,7 +153,7 @@ export function ChatInput({ onSendMessage, onSendAudio, onFileUpload, isLoading 
                 </Tooltip>
                  </TooltipProvider>
             </div>
-             <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="application/pdf" className="hidden" />
+             <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="application/pdf,image/*" className="hidden" />
         </form>
     </div>
   );
