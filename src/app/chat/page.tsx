@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 export default function ChatPage() {
-  const [targetLanguage, setTargetLanguage] = useState<'en' | 'ta'>('en');
+  const [targetLanguage, setTargetLanguage] = useState<string>('en');
   const [isSidebarOpen, setSidebarOpen] = useState(true);
 
   return (
