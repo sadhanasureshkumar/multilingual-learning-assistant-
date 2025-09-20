@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -48,7 +49,19 @@ export function ChatInterface({ targetLanguage }: ChatInterfaceProps) {
 
     const response = await getResponse(text, documents);
     
-    setMessages(prev => [...prev, { id: crypto.randomUUID(), role: 'assistant', content: response }]);
+    // Auto-translate the response if a target language other than English is selected
+    let finalResponse = response;
+    if (targetLanguage !== 'en') {
+      const targetLanguageName = languageCodes.find(l => l.code === targetLanguage)?.name || 'the selected language';
+      toast({
+          title: "Translating...",
+          description: `Translating response to ${targetLanguageName}.`,
+      });
+      // Assuming source is English. A more robust solution might detect source language.
+      finalResponse = await getTranslation(response, 'en', targetLanguage);
+    }
+
+    setMessages(prev => [...prev, { id: crypto.randomUUID(), role: 'assistant', content: finalResponse }]);
     setIsLoading(false);
   };
 
@@ -82,21 +95,6 @@ export function ChatInterface({ targetLanguage }: ChatInterfaceProps) {
     });
   }
 
-  const handleTranslate = async (id: string, text: string) => {
-    const targetLanguageName = languageCodes.find(l => l.code === targetLanguage)?.name || 'the selected language';
-    toast({
-        title: "Translating...",
-        description: `Translating message to ${targetLanguageName}.`,
-    });
-    // For simplicity, we'll assume the source is English if we can't detect it.
-    // A more robust solution would involve a language detection step.
-    const translatedText = await getTranslation(text, 'en', targetLanguage);
-    setMessages(prev => 
-        prev.map(msg => msg.id === id ? { ...msg, content: translatedText } : msg)
-    );
-  };
-
-
   return (
     <Card className="bg-card border-border h-full flex flex-col">
         <CardHeader className="flex flex-row items-center gap-2">
@@ -112,7 +110,7 @@ export function ChatInterface({ targetLanguage }: ChatInterfaceProps) {
                               {m.content}
                           </div>
                       ) : (
-                          <ChatMessage key={m.id} message={m} onTranslate={handleTranslate} />
+                          <ChatMessage key={m.id} message={m} />
                       )
                   ))}
                   {isLoading && <LoadingMessage />}
